@@ -1,5 +1,7 @@
 # Agente Texto a SQL
 
+![CI](https://github.com/samuelpabon13/agente-texto-sql/actions/workflows/ci.yml/badge.svg)
+
 Proyecto grupal del módulo **Énfasis Profesional I (Integración Continua)** del Politécnico Grancolombiano. Es un servicio que, en su versión final, permitirá hacer preguntas en lenguaje natural sobre una base de datos de ventas, generando y ejecutando consultas SQL de forma segura.
 
 ## Estado del proyecto
