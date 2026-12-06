@@ -1,0 +1,42 @@
+name: CI
+
+on: [push, workflow_dispatch]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      POSTGRES_DB: ventas_db
+      POSTGRES_USER: agente
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Verificar herramientas
+        run: |
+          docker --version
+          docker compose version
+
+      - name: Validar docker compose
+        run: docker compose config -q
+
+      - name: Construir imágenes
+        run: docker compose build
+
+      - name: Levantar contenedores
+        run: |
+          docker compose up -d
+          docker compose ps
+
+      - name: Probar comunicación API - base de datos
+        run: bash scripts/wait_for_api.sh
+
+      - name: Mostrar logs si algo falló
+        if: failure()
+        run: docker compose logs
+
+      - name: Apagar contenedores
+        if: always()
+        run: docker compose down -v
