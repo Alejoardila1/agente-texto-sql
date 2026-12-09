@@ -1,0 +1,44 @@
+version: 2.1
+
+jobs:
+  build-and-test:
+    machine:
+      image: ubuntu-2404:current
+    resource_class: medium
+    environment:
+      POSTGRES_DB: ventas_db
+      POSTGRES_USER: agente
+    steps:
+      - checkout
+      - run:
+          name: Verificar herramientas
+          command: |
+            docker --version
+            docker compose version
+      - run:
+          name: Validar docker compose
+          command: docker compose config -q
+      - run:
+          name: Construir imágenes
+          command: docker compose build
+      - run:
+          name: Levantar contenedores
+          command: |
+            docker compose up -d
+            docker compose ps
+      - run:
+          name: Probar comunicación API - base de datos
+          command: bash scripts/wait_for_api.sh
+      - run:
+          name: Mostrar logs si algo falló
+          when: on_fail
+          command: docker compose logs
+      - run:
+          name: Apagar contenedores
+          when: always
+          command: docker compose down -v
+
+workflows:
+  ci:
+    jobs:
+      - build-and-test
